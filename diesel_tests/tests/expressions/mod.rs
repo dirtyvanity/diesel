@@ -190,6 +190,10 @@ impl<T, QS> SelectableExpression<QS> for Arbitrary<T> where Self: Expression {}
 
 impl<T, QS> AppearsOnTable<QS> for Arbitrary<T> where Self: Expression {}
 
+impl<T, GB> diesel::expression::ValidGrouping<GB> for Arbitrary<T> {
+    type IsAggregate = diesel::expression::is_aggregate::Never;
+}
+
 fn arbitrary<T>() -> Arbitrary<T> {
     Arbitrary {
         _marker: PhantomData,

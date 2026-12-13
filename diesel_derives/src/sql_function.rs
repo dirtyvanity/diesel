@@ -1021,8 +1021,12 @@ fn generate_tokens_for_aggregate_functions(
     tokens = quote! {
         #tokens
 
+        // An aggregate function call cannot have an aggregate expression as argument
+        // (e.g. `max(count(id))`), so all arguments must be non-aggregate
         impl #impl_generics_internal ValidGrouping<__DieselInternal>
             for #fn_name #ty_generics
+        where
+            #(#arg_name: diesel::expression::NonAggregate,)*
         {
             type IsAggregate = diesel::expression::is_aggregate::Yes;
         }

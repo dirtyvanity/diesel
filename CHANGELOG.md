@@ -28,6 +28,7 @@ Increasing the minimal supported Rust version will always be coupled at least wi
 
 ### Changed
 
+* Aggregate functions declared with `#[aggregate]` (including `count`, `sum`, `avg`, `max` and `min`) now require their arguments to be non-aggregate expressions. Nesting an aggregate inside another, such as `max(count(id))`, is now a compile error instead of SQL that every backend rejects at runtime. The arguments must implement `ValidGrouping<()>` and be non-aggregate, so custom expression types passed to an aggregate function need such an implementation, and generic code that passes an expression of a type parameter to an aggregate function needs a `ValidGrouping<()>` (or `NonAggregate`) bound on it
 * Extended `libsqlite3-sys` support to include 0.41
 * `SqliteConnection` no longer prepares a cached statement again on each execution if the statement binds a value that the SQLite query planner uses, such as the `LIMIT` of `first()` and `limit()`. This was a performance regression in 2.4.0, visible with SQLite 3.54.1 and newer
 * Fixed undefined behaviour (an abort in debug builds) when SQLite built with `SQLITE_ENABLE_STAT4`, such as the `bundled` build of `libsqlite3-sys`, evaluates a deterministic custom SQL function without arguments while planning a query

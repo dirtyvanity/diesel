@@ -1204,7 +1204,9 @@ fn derive_valid_grouping_inner(input: proc_macro2::TokenStream) -> proc_macro2::
 ///
 /// - `#[aggregate]`
 ///   - Indicates that this is an aggregate function, and that `NonAggregate`
-///     shouldn't be implemented.
+///     shouldn't be implemented. The arguments of an aggregate function must
+///     be non-aggregate expressions, so nesting one aggregate function in
+///     another (e.g. `max(count(id))`) is a compile error.
 /// - `#[sql_name = "name"]`
 ///   - The SQL to be generated is different from the Rust name of the function.
 ///     This can be used to represent functions which can take many argument
@@ -2239,7 +2241,9 @@ const AUTO_TYPE_DEFAULT_FUNCTION_TYPE_CASE: dsl_auto_type::Case = dsl_auto_type:
 ///
 /// - `#[aggregate]`
 ///   - Indicates that this is an aggregate function, and that `NonAggregate`
-///     shouldn't be implemented.
+///     shouldn't be implemented. The arguments of an aggregate function must
+///     be non-aggregate expressions, so nesting one aggregate function in
+///     another (e.g. `max(count(id))`) is a compile error.
 /// - `#[sql_name = "name"]`
 ///   - The SQL to be generated is different from the Rust name of the function.
 ///     This can be used to represent functions which can take many argument

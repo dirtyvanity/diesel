@@ -1,0 +1,83 @@
+error[E0277]: mixing aggregate and not aggregate expressions is not allowed in SQL
+   --> tests/fail/cannot_nest_aggregate_functions.rs:19:19
+    |
+ LL |     let _ = users.select(max(count(id))).load::<Option<i64>>(&mut conn);
+    |                   ^^^^^^ unsatisfied trait bound
+    |
+    = help: the trait `MixedAggregates<diesel::expression::is_aggregate::No>` is not implemented for `diesel::expression::is_aggregate::Yes`
+    = note: you tried to combine expressions that aggregate over a certain column with expressions that don't aggregate over that column
+    = note: try to either use aggregate functions like `min`/`max`/… for this column or add the column to your `GROUP BY` clause
+    = note: also there are clauses like `WHERE` or `RETURNING` that does not accept aggregate expressions at all
+help: `diesel::expression::is_aggregate::Yes` implements trait `MixedAggregates<Other>`
+   --> ROOT/diesel/src/expression/mod.rs
+    |
+LL |     impl MixedAggregates<Yes> for Yes {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `MixedAggregates<diesel::expression::is_aggregate::Yes>`
+...
+LL |     impl MixedAggregates<Never> for Yes {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `MixedAggregates<diesel::expression::is_aggregate::Never>`
+    = note: required for `count<Integer, id>` to implement `NonAggregate`
+    = note: required for `max<BigInt, count<Integer, id>>` to implement `ValidGrouping<()>`
+    = note: required for `SelectStatement<FromClause<table>>` to implement `SelectDsl<max<BigInt, count<Integer, id>>>`
+ 
+    
+error[E0277]: mixing aggregate and not aggregate expressions is not allowed in SQL
+    --> tests/fail/cannot_nest_aggregate_functions.rs:19:62
+     |
+  LL |     let _ = users.select(max(count(id))).load::<Option<i64>>(&mut conn);
+     |                                          ----                ^^^^^^^^^ unsatisfied trait bound
+     |                                          |
+     |                                          required by a bound introduced by this call
+     |
+     = help: the trait `MixedAggregates<diesel::expression::is_aggregate::No>` is not implemented for `diesel::expression::is_aggregate::Yes`
+     = note: you tried to combine expressions that aggregate over a certain column with expressions that don't aggregate over that column
+     = note: try to either use aggregate functions like `min`/`max`/… for this column or add the column to your `GROUP BY` clause
+     = note: also there are clauses like `WHERE` or `RETURNING` that does not accept aggregate expressions at all
+help: `diesel::expression::is_aggregate::Yes` implements trait `MixedAggregates<Other>`
+    --> ROOT/diesel/src/expression/mod.rs
+     |
+ LL |     impl MixedAggregates<Yes> for Yes {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `MixedAggregates<diesel::expression::is_aggregate::Yes>`
+...
+ LL |     impl MixedAggregates<Never> for Yes {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `MixedAggregates<diesel::expression::is_aggregate::Never>`
+     = note: required for `count<Integer, id>` to implement `NonAggregate`
+     = note: required for `max<BigInt, count<Integer, id>>` to implement `ValidGrouping<()>`
+     = note: required for `SelectStatement<FromClause<table>, _>` to implement `Query`
+     = note: required for `SelectStatement<FromClause<table>, _>` to implement `LoadQuery<'_, _, Option<i64>>`
+note: required by a bound in `load`
+    --> ROOT/diesel/src/query_dsl/mod.rs
+     |
+LL | pub trait RunQueryDsl<Conn>: Sized {
+...
+LL |     fn load<'query, U>(self, conn: &mut Conn) -> QueryResult<Vec<U>>
+LL |     where
+LL |         Self: LoadQuery<'query, Conn, U>,
+     |               ^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `RunQueryDsl::load`
+  
+     
+error[E0277]: mixing aggregate and not aggregate expressions is not allowed in SQL
+   --> tests/fail/cannot_nest_aggregate_functions.rs:25:10
+    |
+ LL |         .select((name, sum(max(id))))
+    |          ^^^^^^ unsatisfied trait bound
+    |
+    = help: the trait `MixedAggregates<diesel::expression::is_aggregate::No>` is not implemented for `diesel::expression::is_aggregate::Yes`
+    = note: you tried to combine expressions that aggregate over a certain column with expressions that don't aggregate over that column
+    = note: try to either use aggregate functions like `min`/`max`/… for this column or add the column to your `GROUP BY` clause
+    = note: also there are clauses like `WHERE` or `RETURNING` that does not accept aggregate expressions at all
+help: `diesel::expression::is_aggregate::Yes` implements trait `MixedAggregates<Other>`
+   --> ROOT/diesel/src/expression/mod.rs
+    |
+LL |     impl MixedAggregates<Yes> for Yes {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `MixedAggregates<diesel::expression::is_aggregate::Yes>`
+...
+LL |     impl MixedAggregates<Never> for Yes {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `MixedAggregates<diesel::expression::is_aggregate::Never>`
+    = note: required for `max<Integer, id>` to implement `NonAggregate`
+    = note: required for `sum<Nullable<Integer>, max<Integer, id>>` to implement `ValidGrouping<columns::name>`
+    = note: 1 redundant requirement hidden
+    = note: required for `(name, sum<Nullable<Integer>, max<Integer, id>>)` to implement `ValidGrouping<columns::name>`
+    = note: required for `SelectStatement<_, _, _, _, _, _, _>` to implement `SelectDsl<(name, sum<Nullable<Integer>, _>)>`
+ 
+    For more information about this error, try `rustc --explain E0277`.
